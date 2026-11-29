@@ -15,11 +15,18 @@
 
 ## Problems hit and fixes
 
--
+- `create-next-app` refuses a non-empty folder; moved PLAN.md/NOTES.md out, scaffolded, moved them back.
+- `.env*` in the default .gitignore also ignored `.env.example`; added `!.env.example`.
+- Copy button failed in an embedded browser (Clipboard API blocked); added a fallback that selects the text box and uses `document.execCommand("copy")`.
+- Plain keyword matching can't link "arrived at 3:12am" to "new baby", so each sample post lists its search terms (sample data only).
+- Bluesky hashtags: "#newhome" and "newhome" are different searches, so the "#" is kept for Bluesky and stripped only for sample matching.
+- Analyze all on the free Gemini tier: capped at 10 posts, 2 at a time, and stops early if the AI reports quota or a missing key.
 
 ## Where AI helped / where it got things wrong
 
--
+- Helped: scaffolding, design canvas, adapter/prompt structure, test plan.
+- Next.js 16 and the SDKs are newer than the assistant's training data; it read the bundled docs and package type definitions before writing code instead of guessing APIs.
+- First version of the copy button had no fallback and failed in the embedded browser.
 
 ## What I'd build next with another month
 
