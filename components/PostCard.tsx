@@ -1,5 +1,6 @@
 import Badge from "./Badge";
 import MessageComposer from "./MessageComposer";
+import type { CardState } from "@/lib/cards";
 import { initials, timeAgo } from "@/lib/format";
 import type { Post } from "@/lib/sources/types";
 
@@ -11,14 +12,20 @@ const platformBadge: Record<Post["platform"], { label: string; className: string
 
 interface PostCardProps {
   post: Post;
+  card: CardState;
+  onDraftsChange: (drafts: CardState["drafts"]) => void;
+  onSuggest: () => void;
 }
 
-export default function PostCard({ post }: PostCardProps) {
+export default function PostCard({ post, card, onDraftsChange, onSuggest }: PostCardProps) {
   const platform = platformBadge[post.platform];
   const displayName = post.authorName ?? post.authorHandle;
+  const isNotRelevant = card.ai.status === "done" && !card.ai.analysis.relevant;
 
   return (
-    <article className="flex flex-wrap rounded-xl border border-line bg-surface">
+    <article
+      className={`flex flex-wrap rounded-xl border border-line ${isNotRelevant ? "bg-[#FAFAF8]" : "bg-surface"}`}
+    >
       {/* Left: the original post */}
       <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5 p-5">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -41,7 +48,9 @@ export default function PostCard({ post }: PostCardProps) {
           </div>
         </div>
 
-        <p className="whitespace-pre-line text-[15px] leading-relaxed">{post.text}</p>
+        <p className={`whitespace-pre-line text-[15px] leading-relaxed ${isNotRelevant ? "text-ink-soft" : ""}`}>
+          {post.text}
+        </p>
 
         <a
           href={post.url}
@@ -57,7 +66,7 @@ export default function PostCard({ post }: PostCardProps) {
       </div>
 
       {/* Right: where the agent writes the message */}
-      <MessageComposer />
+      <MessageComposer card={card} onDraftsChange={onDraftsChange} onSuggest={onSuggest} />
     </article>
   );
 }

@@ -34,3 +34,8 @@ export const lifeEventDetails: Record<LifeEventKey, LifeEventDetails> = {
     className: "bg-[#FCF0DC] text-[#7A4A00]",
   },
 };
+
+// Looks up a life event by key. Returns undefined for "other", "none" or unknown keys.
+export function getLifeEvent(key: string): LifeEventDetails | undefined {
+  return lifeEventDetails[key as LifeEventKey];
+}

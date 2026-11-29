@@ -3,19 +3,66 @@
 import { useState } from "react";
 import PostCard from "@/components/PostCard";
 import SearchBar, { type SearchParams } from "@/components/SearchBar";
+import {
+  emptyCard,
+  hasOwnText,
+  postKey,
+  requestAnalysis,
+  type AiState,
+  type CardState,
+} from "@/lib/cards";
 import type { Post, SourceName } from "@/lib/sources/types";
 
 export default function SearchPage() {
   const [posts, setPosts] = useState<Post[]>([]);
+  // Drafts and AI results per card, keyed by postKey(post).
+  const [cards, setCards] = useState<Record<string, CardState>>({});
   const [source, setSource] = useState<SourceName>("sample");
   const [lastSearch, setLastSearch] = useState<SearchParams | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function getCard(post: Post): CardState {
+    return cards[postKey(post)] ?? emptyCard;
+  }
+
+  // Updates one card. Uses the latest state, so several AI calls finishing at once don't clash.
+  function updateCard(post: Post, change: (card: CardState) => CardState) {
+    const key = postKey(post);
+    setCards((previous) => ({ ...previous, [key]: change(previous[key] ?? emptyCard) }));
+  }
+
+  // Runs the AI on one post. "replace" overwrites the drafts; "keep-own-text" leaves
+  // text the agent wrote alone and only adds the AI result.
+  async function analyze(post: Post, mode: "replace" | "keep-own-text"): Promise<AiState> {
+    updateCard(post, (card) => ({ ...card, ai: { status: "loading" } }));
+    const ai = await requestAnalysis(post);
+
+    updateCard(post, (card) => {
+      if (ai.status !== "done" || !ai.analysis.relevant) return { ...card, ai };
+      const keepText = mode === "keep-own-text" && hasOwnText(card);
+      const aiDrafts = {
+        public: ai.analysis.publicReply ?? "",
+        private: ai.analysis.privateMessage ?? "",
+      };
+      return { ai, drafts: keepText ? card.drafts : aiDrafts };
+    });
+    return ai;
+  }
+
+  function handleSuggest(post: Post) {
+    // The AI never silently replaces what the agent wrote.
+    if (hasOwnText(getCard(post)) && !window.confirm("Replace your text with a new AI draft?")) {
+      return;
+    }
+    analyze(post, "replace");
+  }
+
   async function handleSearch(params: SearchParams) {
     setIsSearching(true);
     setError(null);
     setLastSearch(params);
+    setCards({});
 
     try {
       const response = await fetch("/api/search", {
@@ -87,7 +134,15 @@ export default function SearchPage() {
           {posts.length === 0 ? (
             <EmptyResults query={lastSearch.query} />
           ) : (
-            posts.map((post) => <PostCard key={`${post.platform}-${post.id}`} post={post} />)
+            posts.map((post) => (
+              <PostCard
+                key={postKey(post)}
+                post={post}
+                card={getCard(post)}
+                onDraftsChange={(drafts) => updateCard(post, (card) => ({ ...card, drafts }))}
+                onSuggest={() => handleSuggest(post)}
+              />
+            ))
           )}
         </>
       )}
