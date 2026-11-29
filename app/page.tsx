@@ -1,11 +1,113 @@
+"use client";
+
+import { useState } from "react";
+import PostCard from "@/components/PostCard";
+import SearchBar, { type SearchParams } from "@/components/SearchBar";
+import type { Post } from "@/lib/sources/types";
+
 export default function SearchPage() {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [lastSearch, setLastSearch] = useState<SearchParams | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSearch(params: SearchParams) {
+    setIsSearching(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error ?? "Search failed. Please try again.");
+        setPosts([]);
+      } else {
+        setPosts(data.posts);
+      }
+      setLastSearch(params);
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
   return (
-    <div
-      role="note"
-      className="rounded-xl border border-[#CFDCF7] bg-accent-soft px-4 py-3 text-sm text-accent-dark"
-    >
-      Messages are never sent from this app. Copy and send them yourself after
-      review.
+    <>
+      <div
+        role="note"
+        className="flex items-center gap-2.5 rounded-xl border border-[#CFDCF7] bg-accent-soft px-4 py-3 text-sm text-accent-dark"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
+        Messages are never sent from this app. Copy and send them yourself after review.
+      </div>
+
+      <SearchBar isSearching={isSearching} onSearch={handleSearch} />
+
+      {error && (
+        <div role="alert" className="rounded-xl border border-[#F3CFC9] bg-[#FDF0EE] px-4 py-3 text-sm text-[#5C2019]">
+          {error}
+        </div>
+      )}
+
+      {isSearching && <LoadingCards />}
+
+      {!isSearching && lastSearch && !error && (
+        <>
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h2 className="text-lg font-semibold">
+              {posts.length} {posts.length === 1 ? "result" : "results"}
+            </h2>
+            <span className="text-sm text-muted">
+              {lastSearch.source === "sample" ? "Sample data" : "Bluesky"}
+              {lastSearch.query && ` · "${lastSearch.query}"`}
+            </span>
+          </div>
+
+          {posts.length === 0 ? (
+            <EmptyResults query={lastSearch.query} />
+          ) : (
+            posts.map((post) => <PostCard key={`${post.platform}-${post.id}`} post={post} />)
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function LoadingCards() {
+  return (
+    <div className="flex flex-col gap-4" aria-label="Loading results">
+      {[1, 2, 3].map((n) => (
+        <div key={n} className="flex animate-pulse flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-full bg-subtle" />
+            <div className="h-3 w-40 rounded bg-subtle" />
+          </div>
+          <div className="h-2.5 rounded bg-subtle" />
+          <div className="h-2.5 w-4/5 rounded bg-subtle" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyResults({ query }: { query: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface p-10 text-center">
+      <h3 className="text-base font-semibold">No posts found</h3>
+      <p className="max-w-sm text-sm leading-relaxed text-muted">
+        Nothing matched &quot;{query}&quot;. Try broader words like &quot;new house&quot; or
+        &quot;just moved&quot;.
+      </p>
     </div>
   );
 }
