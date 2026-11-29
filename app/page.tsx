@@ -22,6 +22,8 @@ import type { Status } from "@/lib/status";
 
 const MAX_ANALYZE_ALL = 10;
 const ANALYZE_CONCURRENCY = 2;
+// AI errors that will repeat for every post, so Analyze all stops early.
+const stopCodes = ["quota", "not_configured", "rate_limited"];
 
 export default function SearchPage() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -104,7 +106,7 @@ export default function SearchPage() {
     await runWithLimit(todo, ANALYZE_CONCURRENCY, async (post) => {
       if (!stop) {
         const ai = await analyze(post, "keep-own-text");
-        if (ai.status === "error" && (ai.code === "quota" || ai.code === "not_configured")) {
+        if (ai.status === "error" && stopCodes.includes(ai.code)) {
           stop = true;
         }
       }

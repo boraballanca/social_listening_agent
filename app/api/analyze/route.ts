@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AnalysisError, analyzePost } from "@/lib/ai/analyze";
 import type { Analysis } from "@/lib/ai/schema";
 import { findAnalyses, saveAnalysis } from "@/lib/db/analyses";
+import { clientIp, isRateLimited } from "@/lib/db/rateLimit";
 import { postKey } from "@/lib/keys";
 import { postSchema } from "@/lib/sources/postSchema";
 
@@ -37,6 +38,14 @@ export async function POST(request: Request) {
     }
 
     try {
+      if (await isRateLimited(clientIp(request)).catch(logDbError(false))) {
+        results.push({
+          postId: post.id,
+          error: "AI limit reached for now. Try again in an hour, or write the message yourself.",
+          code: "rate_limited",
+        });
+        continue;
+      }
       const analysis = await analyzePost(post);
       await saveAnalysis(key, analysis).catch(logDbError(undefined));
       results.push({ postId: post.id, analysis });
