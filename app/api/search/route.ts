@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { findAnalyses } from "@/lib/db/analyses";
+import { postKey } from "@/lib/keys";
 import { getAdapter } from "@/lib/sources";
 import { SourceError } from "@/lib/sources/types";
 
@@ -21,7 +23,13 @@ export async function POST(request: Request) {
 
   try {
     const posts = await getAdapter(source).search(query, limit);
-    return Response.json({ posts });
+    // AI results saved earlier, so those cards show them without a new AI call.
+    // If the database is down, search still works.
+    const analyses = await findAnalyses(posts.map(postKey)).catch((error) => {
+      console.error("Could not load saved analyses", error);
+      return {};
+    });
+    return Response.json({ posts, analyses });
   } catch (error) {
     // Adapters throw SourceError with a message that is safe to show the user.
     if (error instanceof SourceError) {

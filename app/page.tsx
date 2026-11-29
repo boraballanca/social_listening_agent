@@ -4,15 +4,17 @@ import { useState } from "react";
 import PostCard from "@/components/PostCard";
 import ResultsToolbar from "@/components/ResultsToolbar";
 import SearchBar, { type SearchParams } from "@/components/SearchBar";
+import type { Analysis } from "@/lib/ai/schema";
 import {
+  cardFromAnalysis,
   emptyCard,
   hasOwnText,
-  postKey,
   requestAnalysis,
   type AiState,
   type CardState,
 } from "@/lib/cards";
 import { runWithLimit } from "@/lib/concurrency";
+import { postKey } from "@/lib/keys";
 import type { Post, SourceName } from "@/lib/sources/types";
 
 const MAX_ANALYZE_ALL = 10;
@@ -49,8 +51,10 @@ export default function SearchPage() {
   // Runs the AI on one post. "replace" overwrites the drafts; "keep-own-text" leaves
   // text the agent wrote alone and only adds the AI result.
   async function analyze(post: Post, mode: "replace" | "keep-own-text"): Promise<AiState> {
+    // Regenerate (a card that already has a result) must skip the saved analysis.
+    const refresh = getCard(post).ai.status === "done";
     updateCard(post, (card) => ({ ...card, ai: { status: "loading" } }));
-    const ai = await requestAnalysis(post);
+    const ai = await requestAnalysis(post, refresh);
 
     updateCard(post, (card) => {
       if (ai.status !== "done" || !ai.analysis.relevant) return { ...card, ai };
@@ -120,6 +124,13 @@ export default function SearchPage() {
         setPosts([]);
       } else {
         setPosts(data.posts);
+        // Posts the AI analyzed before start with their saved result.
+        const savedAnalyses: Record<string, Analysis> = data.analyses ?? {};
+        setCards(
+          Object.fromEntries(
+            Object.entries(savedAnalyses).map(([key, analysis]) => [key, cardFromAnalysis(analysis)]),
+          ),
+        );
       }
     } catch {
       setError("Could not reach the server. Check your connection and try again.");

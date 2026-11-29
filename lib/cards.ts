@@ -24,11 +24,6 @@ export const emptyCard: CardState = {
   ai: { status: "idle" },
 };
 
-// A post id is only unique per platform, so the key includes both.
-export function postKey(post: Post): string {
-  return `${post.platform}-${post.id}`;
-}
-
 // True if the agent typed or edited text that an AI draft would overwrite.
 // Untouched AI drafts don't count, so Regenerate doesn't ask for no reason.
 export function hasOwnText(card: CardState): boolean {
@@ -40,13 +35,22 @@ export function hasOwnText(card: CardState): boolean {
   );
 }
 
+// A card for a post the AI already analyzed (saved in the database): drafts filled in.
+export function cardFromAnalysis(analysis: Analysis): CardState {
+  return {
+    drafts: { public: analysis.publicReply ?? "", private: analysis.privateMessage ?? "" },
+    ai: { status: "done", analysis },
+  };
+}
+
 // Asks our server to analyze one post. Always resolves to a "done" or "error" state.
-export async function requestAnalysis(post: Post): Promise<AiState> {
+// `refresh` skips the saved analysis (used by Regenerate).
+export async function requestAnalysis(post: Post, refresh: boolean): Promise<AiState> {
   try {
     const response = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ posts: [post] }),
+      body: JSON.stringify({ posts: [post], refresh }),
     });
     const data = await response.json();
     const result = data.results?.[0];

@@ -1,24 +1,14 @@
 import { z } from "zod";
 import { AnalysisError, analyzePost } from "@/lib/ai/analyze";
 import type { Analysis } from "@/lib/ai/schema";
+import { findAnalyses, saveAnalysis } from "@/lib/db/analyses";
+import { postKey } from "@/lib/keys";
+import { postSchema } from "@/lib/sources/postSchema";
 
-// The posts to analyze, in the same shape the search API returns.
 const analyzeRequestSchema = z.object({
-  posts: z
-    .array(
-      z.object({
-        id: z.string(),
-        platform: z.enum(["bluesky", "reddit", "x"]),
-        isSample: z.boolean(),
-        authorHandle: z.string(),
-        authorName: z.string().optional(),
-        text: z.string().max(5000),
-        url: z.string(),
-        createdAt: z.string(),
-      }),
-    )
-    .min(1)
-    .max(10),
+  posts: z.array(postSchema).min(1).max(10),
+  // true for "Regenerate": skip the saved analysis and ask the AI again.
+  refresh: z.boolean().optional(),
 });
 
 // One result per post: either an analysis or an error message for that post only.
@@ -34,12 +24,21 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid analyze request." }, { status: 400 });
   }
 
+  const { posts, refresh } = parsed.data;
+  const saved = refresh ? {} : await findAnalyses(posts.map(postKey)).catch(logDbError({}));
   const results: AnalyzeResult[] = [];
 
   // One at a time on purpose: the free Gemini tier allows only a few requests per minute.
-  for (const post of parsed.data.posts) {
+  for (const post of posts) {
+    const key = postKey(post);
+    if (saved[key]) {
+      results.push({ postId: post.id, analysis: saved[key] });
+      continue;
+    }
+
     try {
       const analysis = await analyzePost(post);
+      await saveAnalysis(key, analysis).catch(logDbError(undefined));
       results.push({ postId: post.id, analysis });
     } catch (error) {
       const analysisError =
@@ -51,4 +50,12 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ results });
+}
+
+// The saved-analysis cache is a bonus: if the database is down, the AI still works.
+function logDbError<T>(fallback: T) {
+  return (error: unknown): T => {
+    console.error("Database error in /api/analyze", error);
+    return fallback;
+  };
 }
