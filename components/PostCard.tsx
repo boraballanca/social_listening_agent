@@ -1,4 +1,5 @@
 import Badge from "./Badge";
+import MessageComposer from "./MessageComposer";
 import { initials, timeAgo } from "@/lib/format";
 import type { Post } from "@/lib/sources/types";
 
@@ -54,6 +55,9 @@ export default function PostCard({ post }: PostCardProps) {
           </svg>
         </a>
       </div>
+
+      {/* Right: where the agent writes the message */}
+      <MessageComposer />
     </article>
   );
 }
