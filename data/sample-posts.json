@@ -1,0 +1,222 @@
+[
+  {
+    "id": "sample-01",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/maya_builds",
+    "authorName": "Maya L.",
+    "text": "She's here! Our daughter Ivy arrived Tuesday at 3:12am, 7lbs 2oz, after a very long night. Running on zero sleep and pure joy. Thank you to the nurses at St. Mary's who were incredible.",
+    "url": "https://example.com/sample/reddit/01",
+    "createdAt": "2026-11-27T09:14:00Z",
+    "keywords": ["new baby", "newborn", "baby", "daughter", "birth"]
+  },
+  {
+    "id": "sample-02",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@jkwame_dev",
+    "authorName": "Kwame J.",
+    "text": "Two weeks into being a dad and I've learned that a 9lb human can produce more laundry than our entire household did last year. Wouldn't trade it for anything. #newdad",
+    "url": "https://example.com/sample/x/02",
+    "createdAt": "2026-11-25T18:40:00Z",
+    "keywords": ["new baby", "newborn", "baby", "new dad", "dad"]
+  },
+  {
+    "id": "sample-03",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/sunny_side_sam",
+    "authorName": "Sam P.",
+    "text": "We just found out we're expecting our second in May! Our 3 year old keeps telling everyone the baby is going to be a dinosaur. Nervous, excited, and already shopping for a bigger car.",
+    "url": "https://example.com/sample/reddit/03",
+    "createdAt": "2026-11-22T12:05:00Z",
+    "keywords": ["new baby", "baby", "expecting", "pregnant", "pregnancy"]
+  },
+  {
+    "id": "sample-04",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@ardita.k",
+    "authorName": "Ardita K.",
+    "text": "Mirë se erdhe në botë, Ema! Vajza jonë lindi dje në mbrëmje, 3.2 kg. Jemi të lodhur por shumë të lumtur. Faleminderit të gjithëve për urimet! #bebe",
+    "url": "https://example.com/sample/x/04",
+    "createdAt": "2026-11-28T07:30:00Z",
+    "keywords": ["new baby", "baby", "bebe", "newborn", "daughter"]
+  },
+  {
+    "id": "sample-05",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@tomokafor",
+    "authorName": "Tom Okafor",
+    "text": "Keys in hand. After two years of saving and way too many open houses, we finally closed on our first place this morning. Tiny kitchen, huge backyard. The dog already approves. #newhome",
+    "url": "https://example.com/sample/x/05",
+    "createdAt": "2026-11-28T15:20:00Z",
+    "keywords": ["new home", "newhome", "just bought a house", "first home", "house", "homeowner"]
+  },
+  {
+    "id": "sample-06",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/linnea_reads",
+    "authorName": "Linnea S.",
+    "text": "First night in our new house and I can't sleep because every noise is unfamiliar. Also we own a lawnmower now?? Who are we. Still feels unreal that this place is ours.",
+    "url": "https://example.com/sample/reddit/06",
+    "createdAt": "2026-11-24T23:10:00Z",
+    "keywords": ["new home", "newhome", "just bought a house", "first home", "house", "moved"]
+  },
+  {
+    "id": "sample-07",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@carlos_m_builds",
+    "authorName": "Carlos M.",
+    "text": "Signed the papers today. Bought a 1950s fixer upper with my partner and already found three things the inspector missed. Ask me in a year if this was a good idea. #homeowner",
+    "url": "https://example.com/sample/x/07",
+    "createdAt": "2026-11-20T17:45:00Z",
+    "keywords": ["new home", "newhome", "just bought a house", "house", "homeowner", "fixer upper"]
+  },
+  {
+    "id": "sample-08",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/priya_and_dev",
+    "authorName": "Priya R.",
+    "text": "We moved across the country for my new job and just closed on a little townhouse near the park. Boxes everywhere, no idea where the forks are, very happy.",
+    "url": "https://example.com/sample/reddit/08",
+    "createdAt": "2026-11-18T10:00:00Z",
+    "keywords": ["new home", "newhome", "just bought a house", "house", "moved", "townhouse"]
+  },
+  {
+    "id": "sample-09",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@dana_writes",
+    "authorName": "Dana R.",
+    "text": "My dad passed away on Sunday. He taught me how to fix a bike, how to make terrible puns, and how to show up for people. Still can't believe I won't hear his laugh again.",
+    "url": "https://example.com/sample/x/09",
+    "createdAt": "2026-11-24T08:00:00Z",
+    "keywords": ["loss", "grief", "passed away", "dad", "father", "rip"]
+  },
+  {
+    "id": "sample-10",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/quiet_harbor",
+    "authorName": "Elena V.",
+    "text": "Lost my mom last month after a long illness. Today I found her handwritten recipe cards and had to sit down on the kitchen floor for a while. Grief is strange.",
+    "url": "https://example.com/sample/reddit/10",
+    "createdAt": "2026-11-21T19:30:00Z",
+    "keywords": ["loss", "grief", "passed away", "mom", "mother", "lost my mom"]
+  },
+  {
+    "id": "sample-11",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@ben_outdoors",
+    "authorName": "Ben T.",
+    "text": "Said goodbye to my father today. 84 years, a carpenter his whole life, and the most patient man I've known. Going to take a few days offline. #grief",
+    "url": "https://example.com/sample/x/11",
+    "createdAt": "2026-11-26T21:00:00Z",
+    "keywords": ["loss", "grief", "passed away", "dad", "father", "rip"]
+  },
+  {
+    "id": "sample-12",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@rivera.bakes",
+    "authorName": "Lucia Rivera",
+    "text": "Opening day! After 8 years of baking for other people I finally opened my own bakery. Line out the door by 7am and we sold out of sourdough by noon. Pinch me. #smallbusiness",
+    "url": "https://example.com/sample/x/12",
+    "createdAt": "2026-11-26T14:00:00Z",
+    "keywords": ["new business", "small business", "smallbusiness", "started a business", "opening day", "bakery"]
+  },
+  {
+    "id": "sample-13",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/nate_codes_things",
+    "authorName": "Nate H.",
+    "text": "Handed in my notice last month and today I registered my own design studio. It's just me and a laptop for now, but the first client signed this morning. Terrified and thrilled.",
+    "url": "https://example.com/sample/reddit/13",
+    "createdAt": "2026-11-23T16:15:00Z",
+    "keywords": ["new business", "small business", "started a business", "founder", "startup", "self employed"]
+  },
+  {
+    "id": "sample-14",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@greenleaf_aisha",
+    "authorName": "Aisha N.",
+    "text": "My little plant shop is officially an LLC! Started selling cuttings from my balcony two years ago and now we have a real storefront. Grand opening this Saturday. #entrepreneur",
+    "url": "https://example.com/sample/x/14",
+    "createdAt": "2026-11-19T11:40:00Z",
+    "keywords": ["new business", "small business", "started a business", "entrepreneur", "opening day", "shop"]
+  },
+  {
+    "id": "sample-15",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/fixit_marco",
+    "authorName": "Marco D.",
+    "text": "Bought my first van and launched my own plumbing business this week. 15 years working for someone else and I finally put my own name on the door. First three jobs booked.",
+    "url": "https://example.com/sample/reddit/15",
+    "createdAt": "2026-11-27T20:05:00Z",
+    "keywords": ["new business", "small business", "started a business", "self employed", "plumbing"]
+  },
+  {
+    "id": "sample-16",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@homemarketnews",
+    "authorName": "HomeMarket News",
+    "text": "Median home prices rose 4.1% this quarter as first-time buyers rush to close before rates shift again. Full report on what this means for #newhome buyers at the link.",
+    "url": "https://example.com/sample/x/16",
+    "createdAt": "2026-11-27T13:00:00Z",
+    "keywords": ["new home", "newhome", "house", "just bought a house", "first home"]
+  },
+  {
+    "id": "sample-17",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@snugglenest_shop",
+    "authorName": "SnuggleNest",
+    "text": "New baby on the way? Our award-winning organic swaddles are 30% off this week only. Softer sleep for your newborn, guaranteed. Shop now! #newbaby #babyshower",
+    "url": "https://example.com/sample/x/17",
+    "createdAt": "2026-11-26T09:00:00Z",
+    "keywords": ["new baby", "baby", "newborn", "newbaby"]
+  },
+  {
+    "id": "sample-18",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/popculture_daily",
+    "authorName": "Pop Culture Daily",
+    "text": "It's official: the pop star and her footballer husband welcomed their first baby over the weekend. Sources say the couple chose a very unusual name. Thoughts?",
+    "url": "https://example.com/sample/reddit/18",
+    "createdAt": "2026-11-25T08:20:00Z",
+    "keywords": ["new baby", "baby", "newborn"]
+  },
+  {
+    "id": "sample-19",
+    "platform": "x",
+    "isSample": true,
+    "authorHandle": "@plantdad_jokes",
+    "authorName": "Plant Dad",
+    "text": "Big news everyone: my monstera had a baby. A new leaf. I am a grandfather now. Please send gifts. #newbaby",
+    "url": "https://example.com/sample/x/19",
+    "createdAt": "2026-11-23T15:00:00Z",
+    "keywords": ["new baby", "baby", "newbaby"]
+  },
+  {
+    "id": "sample-20",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/hollow_oak",
+    "authorName": "Jordan F.",
+    "text": "My best friend's dad passed away yesterday and I have no idea what to say to her. Any advice on how to support someone through this?",
+    "url": "https://example.com/sample/reddit/20",
+    "createdAt": "2026-11-28T11:00:00Z",
+    "keywords": ["loss", "grief", "passed away", "dad", "father"]
+  }
+]
