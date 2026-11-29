@@ -11,6 +11,7 @@
   "dependencies": {
     "@atproto/api": "^0.32.9",
     "@google/genai": "^3.6.1",
+    "mongodb": "^7.9.1",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
