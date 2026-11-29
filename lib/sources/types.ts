@@ -15,4 +15,17 @@ export interface SourceAdapter {
 }
 
 // The sources a user can pick in the search bar.
-export type SourceName = "sample";
+export type SourceName = "sample" | "bluesky";
+
+// Thrown by adapters when something goes wrong that the user should hear about.
+// `userMessage` is safe to show in the UI; `status` is the HTTP status for our API.
+export class SourceError extends Error {
+  userMessage: string;
+  status: number;
+
+  constructor(userMessage: string, status: number) {
+    super(userMessage);
+    this.userMessage = userMessage;
+    this.status = status;
+  }
+}

@@ -12,14 +12,21 @@ export interface SearchParams {
 interface SearchBarProps {
   isSearching: boolean;
   onSearch: (params: SearchParams) => void;
+  // The source lives in the page, so the page can switch to sample data after a Bluesky error.
+  source: SourceName;
+  onSourceChange: (source: SourceName) => void;
 }
 
 const fieldClass =
   "h-[42px] w-full rounded-lg border border-line-strong bg-surface px-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
-export default function SearchBar({ isSearching, onSearch }: SearchBarProps) {
+export default function SearchBar({
+  isSearching,
+  onSearch,
+  source,
+  onSourceChange,
+}: SearchBarProps) {
   const [query, setQuery] = useState("new baby, #newhome, just bought a house");
-  const [source, setSource] = useState<SourceName>("sample");
   const [limit, setLimit] = useState(20);
 
   function handleSubmit(event: React.FormEvent) {
@@ -53,10 +60,11 @@ export default function SearchBar({ isSearching, onSearch }: SearchBarProps) {
         <select
           id="source"
           value={source}
-          onChange={(event) => setSource(event.target.value as SourceName)}
+          onChange={(event) => onSourceChange(event.target.value as SourceName)}
           className={fieldClass}
         >
           <option value="sample">Sample data</option>
+          <option value="bluesky">Bluesky (live)</option>
         </select>
       </div>
 

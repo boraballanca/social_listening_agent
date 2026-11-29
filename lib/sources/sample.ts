@@ -10,8 +10,10 @@ interface SamplePost extends Post {
 }
 
 function matches(post: SamplePost, keyword: string): boolean {
+  // In sample data "#newhome" and "newhome" mean the same thing.
+  const word = keyword.replace(/^#/, "");
   const text = post.text.toLowerCase();
-  return text.includes(keyword) || post.keywords.includes(keyword);
+  return text.includes(word) || post.keywords.includes(word);
 }
 
 export const sampleAdapter: SourceAdapter = {

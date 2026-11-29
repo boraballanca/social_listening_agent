@@ -3,10 +3,11 @@
 import { useState } from "react";
 import PostCard from "@/components/PostCard";
 import SearchBar, { type SearchParams } from "@/components/SearchBar";
-import type { Post } from "@/lib/sources/types";
+import type { Post, SourceName } from "@/lib/sources/types";
 
 export default function SearchPage() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [source, setSource] = useState<SourceName>("sample");
   const [lastSearch, setLastSearch] = useState<SearchParams | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,6 +15,7 @@ export default function SearchPage() {
   async function handleSearch(params: SearchParams) {
     setIsSearching(true);
     setError(null);
+    setLastSearch(params);
 
     try {
       const response = await fetch("/api/search", {
@@ -29,7 +31,6 @@ export default function SearchPage() {
       } else {
         setPosts(data.posts);
       }
-      setLastSearch(params);
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
     } finally {
@@ -50,12 +51,23 @@ export default function SearchPage() {
         Messages are never sent from this app. Copy and send them yourself after review.
       </div>
 
-      <SearchBar isSearching={isSearching} onSearch={handleSearch} />
+      <SearchBar
+        isSearching={isSearching}
+        onSearch={handleSearch}
+        source={source}
+        onSourceChange={setSource}
+      />
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-[#F3CFC9] bg-[#FDF0EE] px-4 py-3 text-sm text-[#5C2019]">
-          {error}
-        </div>
+      {error && lastSearch && (
+        <SearchError
+          message={error}
+          showSampleButton={lastSearch.source === "bluesky"}
+          onUseSample={() => {
+            setSource("sample");
+            handleSearch({ ...lastSearch, source: "sample" });
+          }}
+          onRetry={() => handleSearch(lastSearch)}
+        />
       )}
 
       {isSearching && <LoadingCards />}
@@ -80,6 +92,39 @@ export default function SearchPage() {
         </>
       )}
     </>
+  );
+}
+
+interface SearchErrorProps {
+  message: string;
+  showSampleButton: boolean;
+  onUseSample: () => void;
+  onRetry: () => void;
+}
+
+function SearchError({ message, showSampleButton, onUseSample, onRetry }: SearchErrorProps) {
+  return (
+    <div role="alert" className="flex flex-col gap-3 rounded-xl border border-[#F3CFC9] bg-[#FDF0EE] p-4">
+      <p className="text-sm leading-relaxed text-[#5C2019]">{message}</p>
+      <div className="flex flex-wrap gap-2">
+        {showSampleButton && (
+          <button
+            type="button"
+            onClick={onUseSample}
+            className="h-10 rounded-lg bg-accent px-3.5 text-sm font-medium text-white hover:bg-accent-dark"
+          >
+            Use sample data
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onRetry}
+          className="h-10 rounded-lg border border-line-strong bg-surface px-3.5 text-sm font-medium hover:bg-subtle"
+        >
+          Try again
+        </button>
+      </div>
+    </div>
   );
 }
 
