@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PostCard from "@/components/PostCard";
+import ResultsToolbar from "@/components/ResultsToolbar";
 import SearchBar, { type SearchParams } from "@/components/SearchBar";
 import {
   emptyCard,
@@ -11,7 +12,11 @@ import {
   type AiState,
   type CardState,
 } from "@/lib/cards";
+import { runWithLimit } from "@/lib/concurrency";
 import type { Post, SourceName } from "@/lib/sources/types";
+
+const MAX_ANALYZE_ALL = 10;
+const ANALYZE_CONCURRENCY = 2;
 
 export default function SearchPage() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -21,6 +26,15 @@ export default function SearchPage() {
   const [lastSearch, setLastSearch] = useState<SearchParams | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [hideNotRelevant, setHideNotRelevant] = useState(false);
+
+  function isNotRelevant(post: Post): boolean {
+    const ai = getCard(post).ai;
+    return ai.status === "done" && !ai.analysis.relevant;
+  }
+
+  const visiblePosts = hideNotRelevant ? posts.filter((post) => !isNotRelevant(post)) : posts;
 
   function getCard(post: Post): CardState {
     return cards[postKey(post)] ?? emptyCard;
@@ -48,6 +62,35 @@ export default function SearchPage() {
       return { ai, drafts: keepText ? card.drafts : aiDrafts };
     });
     return ai;
+  }
+
+  // Analyzes posts that have no AI result yet: at most 10 per click, 2 at a time,
+  // because the free Gemini tier allows only a few requests per minute.
+  async function handleAnalyzeAll() {
+    const todo = posts
+      .filter((post) => {
+        const status = getCard(post).ai.status;
+        return status === "idle" || status === "error";
+      })
+      .slice(0, MAX_ANALYZE_ALL);
+    if (todo.length === 0) return;
+
+    let done = 0;
+    let stop = false; // set when the AI is unavailable, so we don't keep failing
+    setProgress({ done, total: todo.length });
+
+    await runWithLimit(todo, ANALYZE_CONCURRENCY, async (post) => {
+      if (!stop) {
+        const ai = await analyze(post, "keep-own-text");
+        if (ai.status === "error" && (ai.code === "quota" || ai.code === "not_configured")) {
+          stop = true;
+        }
+      }
+      done++;
+      setProgress({ done, total: todo.length });
+    });
+
+    setProgress(null);
   }
 
   function handleSuggest(post: Post) {
@@ -121,20 +164,22 @@ export default function SearchPage() {
 
       {!isSearching && lastSearch && !error && (
         <>
-          <div className="flex flex-wrap items-baseline gap-2.5">
-            <h2 className="text-lg font-semibold">
-              {posts.length} {posts.length === 1 ? "result" : "results"}
-            </h2>
-            <span className="text-sm text-muted">
-              {lastSearch.source === "sample" ? "Sample data" : "Bluesky"}
-              {lastSearch.query && ` · "${lastSearch.query}"`}
-            </span>
-          </div>
+          <ResultsToolbar
+            resultCount={posts.length}
+            sourceLabel={lastSearch.source === "sample" ? "Sample data" : "Bluesky"}
+            query={lastSearch.query}
+            hiddenCount={posts.length - visiblePosts.length}
+            hideNotRelevant={hideNotRelevant}
+            onHideNotRelevantChange={setHideNotRelevant}
+            progress={progress}
+            canAnalyze={posts.length > 0}
+            onAnalyzeAll={handleAnalyzeAll}
+          />
 
           {posts.length === 0 ? (
             <EmptyResults query={lastSearch.query} />
           ) : (
-            posts.map((post) => (
+            visiblePosts.map((post) => (
               <PostCard
                 key={postKey(post)}
                 post={post}
