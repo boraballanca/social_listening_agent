@@ -2,7 +2,9 @@ import Badge from "./Badge";
 import MessageComposer from "./MessageComposer";
 import type { CardState } from "@/lib/cards";
 import { initials, timeAgo } from "@/lib/format";
+import type { OutreachRecord } from "@/lib/outreach";
 import type { Post } from "@/lib/sources/types";
+import type { Status } from "@/lib/status";
 
 const platformBadge: Record<Post["platform"], { label: string; className: string }> = {
   bluesky: { label: "Bluesky", className: "bg-[#E8EEFB] text-accent-dark" },
@@ -13,18 +15,21 @@ const platformBadge: Record<Post["platform"], { label: string; className: string
 interface PostCardProps {
   post: Post;
   card: CardState;
-  onDraftsChange: (drafts: CardState["drafts"]) => void;
+  record?: OutreachRecord;
+  onCardChange: (change: Partial<CardState>) => void;
   onSuggest: () => void;
+  onStatusChange: (status: Status) => void;
 }
 
-export default function PostCard({ post, card, onDraftsChange, onSuggest }: PostCardProps) {
+export default function PostCard({ post, card, record, onCardChange, onSuggest, onStatusChange }: PostCardProps) {
   const platform = platformBadge[post.platform];
   const displayName = post.authorName ?? post.authorHandle;
-  const isNotRelevant = card.ai.status === "done" && !card.ai.analysis.relevant;
+  const isMuted =
+    (card.ai.status === "done" && !card.ai.analysis.relevant) || record?.status === "dismissed";
 
   return (
     <article
-      className={`flex flex-wrap rounded-xl border border-line ${isNotRelevant ? "bg-[#FAFAF8]" : "bg-surface"}`}
+      className={`flex flex-wrap rounded-xl border border-line ${isMuted ? "bg-[#FAFAF8]" : "bg-surface"}`}
     >
       {/* Left: the original post */}
       <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5 p-5">
@@ -48,7 +53,7 @@ export default function PostCard({ post, card, onDraftsChange, onSuggest }: Post
           </div>
         </div>
 
-        <p className={`whitespace-pre-line text-[15px] leading-relaxed ${isNotRelevant ? "text-ink-soft" : ""}`}>
+        <p className={`whitespace-pre-line text-[15px] leading-relaxed ${isMuted ? "text-ink-soft" : ""}`}>
           {post.text}
         </p>
 
@@ -66,7 +71,13 @@ export default function PostCard({ post, card, onDraftsChange, onSuggest }: Post
       </div>
 
       {/* Right: where the agent writes the message */}
-      <MessageComposer card={card} onDraftsChange={onDraftsChange} onSuggest={onSuggest} />
+      <MessageComposer
+        card={card}
+        record={record}
+        onCardChange={onCardChange}
+        onSuggest={onSuggest}
+        onStatusChange={onStatusChange}
+      />
     </article>
   );
 }

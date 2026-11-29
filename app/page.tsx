@@ -6,16 +6,19 @@ import ResultsToolbar from "@/components/ResultsToolbar";
 import SearchBar, { type SearchParams } from "@/components/SearchBar";
 import type { Analysis } from "@/lib/ai/schema";
 import {
-  cardFromAnalysis,
   emptyCard,
   hasOwnText,
+  initialCard,
   requestAnalysis,
+  requestSave,
   type AiState,
   type CardState,
 } from "@/lib/cards";
 import { runWithLimit } from "@/lib/concurrency";
 import { postKey } from "@/lib/keys";
+import type { OutreachRecord } from "@/lib/outreach";
 import type { Post, SourceName } from "@/lib/sources/types";
+import type { Status } from "@/lib/status";
 
 const MAX_ANALYZE_ALL = 10;
 const ANALYZE_CONCURRENCY = 2;
@@ -24,6 +27,8 @@ export default function SearchPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   // Drafts and AI results per card, keyed by postKey(post).
   const [cards, setCards] = useState<Record<string, CardState>>({});
+  // Saved outreach entries for these posts and their authors, keyed by postKey.
+  const [records, setRecords] = useState<Record<string, OutreachRecord>>({});
   const [source, setSource] = useState<SourceName>("sample");
   const [lastSearch, setLastSearch] = useState<SearchParams | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -63,7 +68,7 @@ export default function SearchPage() {
         public: ai.analysis.publicReply ?? "",
         private: ai.analysis.privateMessage ?? "",
       };
-      return { ai, drafts: keepText ? card.drafts : aiDrafts };
+      return { ...card, ai, drafts: keepText ? card.drafts : aiDrafts };
     });
     return ai;
   }
@@ -105,11 +110,26 @@ export default function SearchPage() {
     analyze(post, "replace");
   }
 
+  // Approve, Dismiss, Mark as sent manually, Save draft, Edit, Restore.
+  // The server checks the status rules again and saves the entry.
+  async function handleStatusChange(post: Post, status: Status) {
+    updateCard(post, (card) => ({ ...card, saving: true, saveError: null }));
+    const result = await requestSave(post, getCard(post), status);
+
+    if ("error" in result) {
+      updateCard(post, (card) => ({ ...card, saving: false, saveError: result.error }));
+      return;
+    }
+    setRecords((previous) => ({ ...previous, [postKey(post)]: result.record }));
+    updateCard(post, (card) => ({ ...card, saving: false }));
+  }
+
   async function handleSearch(params: SearchParams) {
     setIsSearching(true);
     setError(null);
     setLastSearch(params);
     setCards({});
+    setRecords({});
 
     try {
       const response = await fetch("/api/search", {
@@ -123,12 +143,20 @@ export default function SearchPage() {
         setError(data.error ?? "Search failed. Please try again.");
         setPosts([]);
       } else {
-        setPosts(data.posts);
-        // Posts the AI analyzed before start with their saved result.
-        const savedAnalyses: Record<string, Analysis> = data.analyses ?? {};
+        const found: Post[] = data.posts;
+        const analyses: Record<string, Analysis> = data.analyses ?? {};
+        const saved: OutreachRecord[] = data.records ?? [];
+        const savedByKey = Object.fromEntries(saved.map((record) => [record.postKey, record]));
+
+        setPosts(found);
+        setRecords(savedByKey);
+        // Cards start with what was saved before: AI results and saved messages.
         setCards(
           Object.fromEntries(
-            Object.entries(savedAnalyses).map(([key, analysis]) => [key, cardFromAnalysis(analysis)]),
+            found.map((post) => {
+              const key = postKey(post);
+              return [key, initialCard(analyses[key], savedByKey[key])];
+            }),
           ),
         );
       }
@@ -195,8 +223,10 @@ export default function SearchPage() {
                 key={postKey(post)}
                 post={post}
                 card={getCard(post)}
-                onDraftsChange={(drafts) => updateCard(post, (card) => ({ ...card, drafts }))}
+                record={records[postKey(post)]}
+                onCardChange={(change) => updateCard(post, (card) => ({ ...card, ...change }))}
                 onSuggest={() => handleSuggest(post)}
+                onStatusChange={(status) => handleStatusChange(post, status)}
               />
             ))
           )}

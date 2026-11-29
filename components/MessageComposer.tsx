@@ -3,35 +3,54 @@
 import { useRef, useState } from "react";
 import Badge from "./Badge";
 import Button from "./Button";
-import type { CardState, MessageType } from "@/lib/cards";
+import { messageSourceOf, type CardState, type MessageType } from "@/lib/cards";
+import { timeAgo } from "@/lib/format";
 import { getLifeEvent } from "@/lib/lifeEvents";
+import type { OutreachRecord } from "@/lib/outreach";
+import { statusDetails, type MessageSource, type Status } from "@/lib/status";
 
 const typeLabels: Record<MessageType, string> = {
   public: "Public reply",
   private: "Private message",
 };
 
+const sourceLabels: Record<MessageSource, string> = {
+  manual: "Written by you",
+  ai: "AI draft",
+  ai_edited: "AI draft · edited by you",
+};
+
 interface MessageComposerProps {
   card: CardState;
-  onDraftsChange: (drafts: CardState["drafts"]) => void;
+  record?: OutreachRecord; // the saved entry, if the agent saved this post before
+  onCardChange: (change: Partial<CardState>) => void;
   onSuggest: () => void;
+  onStatusChange: (status: Status) => void;
 }
 
-export default function MessageComposer({ card, onDraftsChange, onSuggest }: MessageComposerProps) {
-  const [messageType, setMessageType] = useState<MessageType>("public");
+export default function MessageComposer(props: MessageComposerProps) {
+  const { card, record, onCardChange, onSuggest, onStatusChange } = props;
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   // For "Not relevant" posts the message box is hidden until the agent asks for it.
   const [writeAnyway, setWriteAnyway] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const { ai, drafts } = card;
+  const { ai, drafts, messageType } = card;
   const text = drafts[messageType];
   const analysis = ai.status === "done" ? ai.analysis : null;
   const isNotRelevant = analysis !== null && !analysis.relevant;
   const lifeEvent = analysis ? getLifeEvent(analysis.lifeEvent) : undefined;
 
+  const status = record?.status;
+  // Approved, sent and dismissed messages can't be edited; "Edit" or "Restore" unlocks them.
+  const isLocked = status !== undefined && status !== "drafted";
+  const hasUnsavedChanges =
+    record !== undefined && (record.messageType !== messageType || record.message !== text);
+  const isBusy = card.saving || ai.status === "loading";
+  const isEmpty = text.trim() === "";
+
   function handleTextChange(value: string) {
-    onDraftsChange({ ...drafts, [messageType]: value });
+    onCardChange({ drafts: { ...drafts, [messageType]: value } });
   }
 
   async function handleCopy() {
@@ -49,18 +68,14 @@ export default function MessageComposer({ card, onDraftsChange, onSuggest }: Mes
     setTimeout(() => setCopyState("idle"), 2000);
   }
 
-  // Shows whether the current text is the AI's draft, an edited draft, or the agent's own.
-  function sourceLabel(): string {
-    if (text.trim() === "") return "";
-    const aiDraft =
-      messageType === "public" ? analysis?.publicReply : analysis?.privateMessage;
-    if (!aiDraft) return "Written by you";
-    return text === aiDraft ? "AI draft" : "AI draft · edited by you";
-  }
-
-  if (isNotRelevant && !writeAnyway) {
+  // Not relevant: show the AI's reason instead of a message box, unless the agent
+  // asks to write anyway or already saved a message for this post.
+  if (isNotRelevant && !writeAnyway && (!record || status === "dismissed")) {
     return (
       <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-3.5 border-t border-[#EFEFEB] p-5 md:border-l md:border-t-0">
+        <div className="flex justify-end">
+          <SaveStatus record={record} hasUnsavedChanges={false} />
+        </div>
         <div className="flex flex-col gap-2.5 rounded-xl border border-dashed border-line-strong bg-surface p-4">
           <Badge className="self-start bg-[#EDEDEA] text-[#3D3D45]">Not relevant</Badge>
           <p className="text-sm leading-relaxed text-[#3D3D45]">
@@ -68,35 +83,51 @@ export default function MessageComposer({ card, onDraftsChange, onSuggest }: Mes
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => setWriteAnyway(true)}>
+          <Button variant="ghost" onClick={() => setWriteAnyway(true)} disabled={isLocked}>
             Write a message anyway
           </Button>
+          <div className="ml-auto flex gap-2">
+            {status === "dismissed" ? (
+              <Button onClick={() => onStatusChange("drafted")} disabled={card.saving}>
+                Restore
+              </Button>
+            ) : (
+              <Button onClick={() => onStatusChange("dismissed")} disabled={card.saving}>
+                Dismiss
+              </Button>
+            )}
+          </div>
         </div>
+        {card.saveError && <SaveErrorNote message={card.saveError} />}
       </div>
     );
   }
 
   return (
     <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-3.5 border-t border-[#EFEFEB] p-5 md:border-l md:border-t-0">
-      <div role="group" aria-label="Message type" className="inline-flex self-start rounded-lg bg-subtle p-[3px]">
-        {(["public", "private"] as MessageType[]).map((type) => {
-          const isSelected = type === messageType;
-          return (
-            <button
-              key={type}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => setMessageType(type)}
-              className={
-                isSelected
-                  ? "rounded-md bg-surface px-3 py-2 text-[13px] font-medium shadow-sm"
-                  : "rounded-md px-3 py-2 text-[13px] font-medium text-ink-soft hover:text-ink"
-              }
-            >
-              {typeLabels[type]}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div role="group" aria-label="Message type" className="inline-flex rounded-lg bg-subtle p-[3px]">
+          {(["public", "private"] as MessageType[]).map((type) => {
+            const isSelected = type === messageType;
+            return (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onCardChange({ messageType: type })}
+                disabled={isLocked}
+                className={
+                  isSelected
+                    ? "rounded-md bg-surface px-3 py-2 text-[13px] font-medium shadow-sm"
+                    : "rounded-md px-3 py-2 text-[13px] font-medium text-ink-soft hover:text-ink disabled:cursor-not-allowed disabled:hover:text-ink-soft"
+                }
+              >
+                {typeLabels[type]}
+              </button>
+            );
+          })}
+        </div>
+        <SaveStatus record={record} hasUnsavedChanges={hasUnsavedChanges} />
       </div>
 
       {analysis?.relevant && lifeEvent && (
@@ -122,38 +153,133 @@ export default function MessageComposer({ card, onDraftsChange, onSuggest }: Mes
           aria-label={typeLabels[messageType]}
           rows={4}
           value={text}
+          readOnly={isLocked}
           onChange={(event) => handleTextChange(event.target.value)}
           placeholder={
             messageType === "public"
               ? "Write a short, warm public reply (1–2 sentences), or let AI suggest one."
               : "Write a personal private message (2–4 sentences), or let AI suggest one."
           }
-          className="w-full resize-y rounded-lg border border-line-strong bg-surface p-3 text-sm leading-relaxed focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+          className="w-full resize-y rounded-lg border border-line-strong bg-surface p-3 read-only:bg-[#FBFBFA] text-sm leading-relaxed focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
         />
       )}
 
       <div className="flex items-center justify-between text-xs text-muted">
-        <span>{sourceLabel()}</span>
+        <span>{isEmpty ? "" : sourceLabels[messageSourceOf(card)]}</span>
         <span>{text.length} characters</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={onSuggest} disabled={ai.status === "loading"}>
-          {ai.status === "done" ? <RefreshIcon /> : <SparkleIcon />}
-          {ai.status === "loading"
-            ? "Suggesting…"
-            : ai.status === "done"
-              ? "Regenerate"
-              : ai.status === "error"
-                ? "Try AI again"
-                : "Suggest with AI"}
-        </Button>
-        <Button onClick={handleCopy} disabled={text.trim() === "" || ai.status === "loading"}>
+        {!isLocked && (
+          <Button onClick={onSuggest} disabled={isBusy}>
+            {ai.status === "done" ? <RefreshIcon /> : <SparkleIcon />}
+            {ai.status === "loading"
+              ? "Suggesting…"
+              : ai.status === "done"
+                ? "Regenerate"
+                : ai.status === "error"
+                  ? "Try AI again"
+                  : "Suggest with AI"}
+          </Button>
+        )}
+        <Button onClick={handleCopy} disabled={isEmpty || ai.status === "loading"}>
           <CopyIcon />
           {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
         </Button>
+
+        <div className="ml-auto flex flex-wrap gap-2">
+          <StatusButtons
+            status={status}
+            canSaveDraft={!isEmpty && (record === undefined || hasUnsavedChanges)}
+            canApprove={!isEmpty}
+            disabled={isBusy}
+            onStatusChange={onStatusChange}
+          />
+        </div>
       </div>
+
+      {status === "sent_manually" && (
+        <p className="text-xs text-muted">Marked as sent by you. This app never posts or sends messages.</p>
+      )}
+      {card.saveError && <SaveErrorNote message={card.saveError} />}
     </div>
+  );
+}
+
+interface StatusButtonsProps {
+  status: Status | undefined;
+  canSaveDraft: boolean;
+  canApprove: boolean;
+  disabled: boolean;
+  onStatusChange: (status: Status) => void;
+}
+
+// The buttons follow the status rules in lib/status.ts:
+// drafted → approved → sent manually, dismiss from anywhere except sent.
+function StatusButtons({ status, canSaveDraft, canApprove, disabled, onStatusChange }: StatusButtonsProps) {
+  if (status === "sent_manually") return null;
+
+  if (status === "dismissed") {
+    return (
+      <Button onClick={() => onStatusChange("drafted")} disabled={disabled}>
+        Restore
+      </Button>
+    );
+  }
+
+  const dismiss = (
+    <Button variant="ghost" onClick={() => onStatusChange("dismissed")} disabled={disabled}>
+      Dismiss
+    </Button>
+  );
+
+  if (status === "approved") {
+    return (
+      <>
+        {dismiss}
+        <Button onClick={() => onStatusChange("drafted")} disabled={disabled}>
+          Edit
+        </Button>
+        <Button variant="primary" onClick={() => onStatusChange("sent_manually")} disabled={disabled}>
+          Mark as sent manually
+        </Button>
+      </>
+    );
+  }
+
+  // Not saved yet, or a saved draft.
+  return (
+    <>
+      {dismiss}
+      <Button onClick={() => onStatusChange("drafted")} disabled={disabled || !canSaveDraft}>
+        Save draft
+      </Button>
+      <Button variant="primary" onClick={() => onStatusChange("approved")} disabled={disabled || !canApprove}>
+        Approve
+      </Button>
+    </>
+  );
+}
+
+// "Not saved", or the saved status and when it last changed.
+function SaveStatus({ record, hasUnsavedChanges }: { record?: OutreachRecord; hasUnsavedChanges: boolean }) {
+  if (!record) {
+    return <Badge className="bg-subtle text-ink-soft">Not saved</Badge>;
+  }
+  const details = statusDetails[record.status];
+  return (
+    <span className="flex items-center gap-2 text-xs text-muted">
+      {hasUnsavedChanges ? "Unsaved changes" : timeAgo(record.updatedAt)}
+      <Badge className={details.className}>{details.label}</Badge>
+    </span>
+  );
+}
+
+function SaveErrorNote({ message }: { message: string }) {
+  return (
+    <p role="alert" className="rounded-lg border border-[#F3CFC9] bg-[#FDF0EE] px-3 py-2.5 text-[13px] text-[#5C2019]">
+      {message}
+    </p>
   );
 }
 

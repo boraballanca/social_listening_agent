@@ -40,7 +40,8 @@ export async function getDb(): Promise<Db | null> {
 }
 
 async function connect(uri: string): Promise<Db> {
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+  // ignoreUndefined: optional fields that are undefined are left out instead of saved as null.
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000, ignoreUndefined: true });
   await client.connect();
   const db = client.db(DB_NAME);
 
