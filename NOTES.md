@@ -12,6 +12,12 @@
 - **AI never overwrites typed text silently.** Confirm before replacing.
 - **Status rules enforced in code:** can't mark as sent before approving.
 - **Official `mongodb` driver over Mongoose:** zod already validates shapes; fewer layers to explain.
+- **Three collections:** `analyses` (AI cache, keyed by post), `outreach` (one entry per post the agent saved/approved/sent/dismissed), `rate_limits` (per-IP counters that MongoDB deletes itself via a TTL index). Keeping the AI cache apart from outreach means the Outreach page only shows posts a person acted on.
+- **App runs without a database.** No `MONGODB_URI` → search and AI still work, saving shows a clear message. Database errors never break search or AI.
+- **Status rules in one file** (`lib/status.ts`), used by the card buttons and checked again on the server. "Sent manually" keeps the approved text and is final; Edit (approved → drafted) and Restore (dismissed → drafted) exist so mistakes can be undone.
+- **"Contacted before" = any other non-dismissed entry for the same author** (platform + handle). Shown on cards and as amber rows on the Outreach page.
+- **Outreach page is a server component** reading MongoDB directly; filters live in the URL, so views can be shared and reloaded.
+- **Rate limit:** 20 AI calls per IP per hour, only for real Gemini calls (cached analyses are free).
 
 ## Problems hit and fixes
 
@@ -21,6 +27,9 @@
 - Plain keyword matching can't link "arrived at 3:12am" to "new baby", so each sample post lists its search terms (sample data only).
 - Bluesky hashtags: "#newhome" and "newhome" are different searches, so the "#" is kept for Bluesky and stripped only for sample matching.
 - Analyze all on the free Gemini tier: capped at 10 posts, 2 at a time, and stops early if the AI reports quota or a missing key.
+- Next.js 16 with Cache Components flagged the Outreach page: the MongoDB driver calls `new Date()` during prerender. Fixed with `await connection()` inside a `<Suspense>` boundary, so the header is static and the table streams in per request.
+- Local testing without Atlas: ran MongoDB in Docker (`docker run -d -p 27017:27017 mongo:8`) and pointed `.env.local` at it.
+- Sample authors were all different, so the duplicate warning never showed; added a second post by u/maya_builds.
 
 ## Where AI helped / where it got things wrong
 

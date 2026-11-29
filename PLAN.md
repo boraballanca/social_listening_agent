@@ -134,12 +134,12 @@ Each line is roughly one commit. After each: tell what changed and how to test.
 - [ ] Prompt check against hardest samples (loss, celebrity baby, product ad, joke); log results in NOTES.md
 
 ### Tue Dec 1: Phase 2 (review workflow)
-- [ ] `feat: MongoDB connection and outreach collection` (unique index on postId, index on authorHandle)
-- [ ] `feat: save analyses and reuse them before calling Gemini`
-- [ ] `feat: statuses approve / sent manually / dismiss` (+ messageSource manual / ai / ai_edited)
-- [ ] `feat: duplicate-author warning on cards`
-- [ ] `feat: outreach page with status and life event filters`
-- [ ] `feat: simple rate limit on /api/analyze` (per IP, in MongoDB)
+- [x] `feat: MongoDB connection and outreach collection` (unique index on postId, index on authorHandle)
+- [x] `feat: save analyses and reuse them before calling Gemini`
+- [x] `feat: statuses approve / sent manually / dismiss` (+ messageSource manual / ai / ai_edited)
+- [x] `feat: duplicate-author warning on cards`
+- [x] `feat: outreach page with status and life event filters`
+- [x] `feat: simple rate limit on /api/analyze` (per IP, in MongoDB)
 - [ ] Saved searches only if all of the above is done and deployed
 
 ### Wed Dec 2: ship
