@@ -4,7 +4,7 @@ import type { CardState } from "@/lib/cards";
 import { initials, timeAgo } from "@/lib/format";
 import type { OutreachRecord } from "@/lib/outreach";
 import type { Post } from "@/lib/sources/types";
-import type { Status } from "@/lib/status";
+import { statusDetails, type Status } from "@/lib/status";
 
 const platformBadge: Record<Post["platform"], { label: string; className: string }> = {
   bluesky: { label: "Bluesky", className: "bg-[#E8EEFB] text-accent-dark" },
@@ -16,12 +16,14 @@ interface PostCardProps {
   post: Post;
   card: CardState;
   record?: OutreachRecord;
+  otherContacts: OutreachRecord[]; // saved entries for other posts by the same author
   onCardChange: (change: Partial<CardState>) => void;
   onSuggest: () => void;
   onStatusChange: (status: Status) => void;
 }
 
-export default function PostCard({ post, card, record, onCardChange, onSuggest, onStatusChange }: PostCardProps) {
+export default function PostCard(props: PostCardProps) {
+  const { post, card, record, otherContacts, onCardChange, onSuggest, onStatusChange } = props;
   const platform = platformBadge[post.platform];
   const displayName = post.authorName ?? post.authorHandle;
   const isMuted =
@@ -57,6 +59,10 @@ export default function PostCard({ post, card, record, onCardChange, onSuggest, 
           {post.text}
         </p>
 
+        {otherContacts.length > 0 && (
+          <DuplicateWarning contacts={otherContacts} handle={post.authorHandle} />
+        )}
+
         <a
           href={post.url}
           target="_blank"
@@ -79,5 +85,27 @@ export default function PostCard({ post, card, record, onCardChange, onSuggest, 
         onStatusChange={onStatusChange}
       />
     </article>
+  );
+}
+
+// Amber note: someone already has an outreach entry for this author.
+function DuplicateWarning({ contacts, handle }: { contacts: OutreachRecord[]; handle: string }) {
+  const latest = contacts[0]; // newest first
+  const what = contacts.length === 1 ? "a message" : `${contacts.length} messages`;
+
+  return (
+    <div className="flex items-start gap-2 rounded-lg border border-[#F2DDB0] bg-[#FFF7E8] px-3 py-2.5 text-[13px] leading-snug text-[#6E4A00]">
+      <svg className="mt-px shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M12 9v4M12 17h.01" />
+        <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      </svg>
+      <span>
+        This author already has {what} in Outreach (latest: {statusDetails[latest.status].label.toLowerCase()},{" "}
+        {timeAgo(latest.updatedAt)}).{" "}
+        <a href={`/outreach?author=${encodeURIComponent(handle)}`} className="font-semibold underline">
+          View in Outreach
+        </a>
+      </span>
+    </div>
   );
 }

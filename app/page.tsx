@@ -15,7 +15,7 @@ import {
   type CardState,
 } from "@/lib/cards";
 import { runWithLimit } from "@/lib/concurrency";
-import { postKey } from "@/lib/keys";
+import { authorKey, postKey } from "@/lib/keys";
 import type { OutreachRecord } from "@/lib/outreach";
 import type { Post, SourceName } from "@/lib/sources/types";
 import type { Status } from "@/lib/status";
@@ -45,6 +45,19 @@ export default function SearchPage() {
 
   function getCard(post: Post): CardState {
     return cards[postKey(post)] ?? emptyCard;
+  }
+
+  // Other saved entries for the same author (not dismissed), newest first.
+  // Shown on the card so two agents don't contact the same person twice.
+  function otherContacts(post: Post): OutreachRecord[] {
+    return Object.values(records)
+      .filter(
+        (record) =>
+          record.authorKey === authorKey(post) &&
+          record.postKey !== postKey(post) &&
+          record.status !== "dismissed",
+      )
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
   // Updates one card. Uses the latest state, so several AI calls finishing at once don't clash.
@@ -224,6 +237,7 @@ export default function SearchPage() {
                 post={post}
                 card={getCard(post)}
                 record={records[postKey(post)]}
+                otherContacts={otherContacts(post)}
                 onCardChange={(change) => updateCard(post, (card) => ({ ...card, ...change }))}
                 onSuggest={() => handleSuggest(post)}
                 onStatusChange={(status) => handleStatusChange(post, status)}

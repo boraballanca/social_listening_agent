@@ -218,5 +218,16 @@
     "url": "https://example.com/sample/reddit/20",
     "createdAt": "2026-11-28T11:00:00Z",
     "keywords": ["loss", "grief", "passed away", "dad", "father"]
+  },
+  {
+    "id": "sample-21",
+    "platform": "reddit",
+    "isSample": true,
+    "authorHandle": "u/maya_builds",
+    "authorName": "Maya L.",
+    "text": "Update from the sleep-deprived: we also just got the keys to a bigger place so Ivy has her own room. Moving with a newborn is chaos, but we finally have a backyard.",
+    "url": "https://example.com/sample/reddit/21",
+    "createdAt": "2026-11-28T16:30:00Z",
+    "keywords": ["new home", "new house", "moving", "keys", "just bought a house"]
   }
 ]
