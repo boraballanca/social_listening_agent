@@ -9,12 +9,20 @@ interface ResultsToolbarProps {
   onHideNotRelevantChange: (hide: boolean) => void;
   // null when Analyze all is not running
   progress: { done: number; total: number } | null;
-  canAnalyze: boolean;
+  notAnalyzedCount: number; // posts with no AI result yet
+  batchSize: number; // most posts one click analyzes
   onAnalyzeAll: () => void;
 }
 
 export default function ResultsToolbar(props: ResultsToolbarProps) {
-  const { progress } = props;
+  const { progress, notAnalyzedCount, batchSize } = props;
+  // One click analyzes at most batchSize posts, so the label says how many.
+  const analyzeLabel =
+    notAnalyzedCount === 0
+      ? "All analyzed"
+      : notAnalyzedCount <= batchSize
+        ? `Analyze all (${notAnalyzedCount})`
+        : `Analyze next ${batchSize} of ${notAnalyzedCount}`;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -56,14 +64,14 @@ export default function ResultsToolbar(props: ResultsToolbarProps) {
 
         <Button
           onClick={props.onAnalyzeAll}
-          disabled={progress !== null || !props.canAnalyze}
-          title="Runs the AI on up to 10 posts that haven't been analyzed yet"
+          disabled={progress !== null || notAnalyzedCount === 0}
+          title={`Runs the AI on up to ${batchSize} posts per click, to stay within the free AI limits`}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
             <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
           </svg>
-          Analyze all
+          {analyzeLabel}
         </Button>
       </div>
     </div>

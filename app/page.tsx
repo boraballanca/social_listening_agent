@@ -90,13 +90,14 @@ export default function SearchPage() {
 
   // Analyzes posts that have no AI result yet: at most 10 per click, 2 at a time,
   // because the free Gemini tier allows only a few requests per minute.
+  // Posts with no AI result yet (never analyzed, or the last try failed).
+  const notAnalyzed = posts.filter((post) => {
+    const status = getCard(post).ai.status;
+    return status === "idle" || status === "error";
+  });
+
   async function handleAnalyzeAll() {
-    const todo = posts
-      .filter((post) => {
-        const status = getCard(post).ai.status;
-        return status === "idle" || status === "error";
-      })
-      .slice(0, MAX_ANALYZE_ALL);
+    const todo = notAnalyzed.slice(0, MAX_ANALYZE_ALL);
     if (todo.length === 0) return;
 
     let done = 0;
@@ -226,7 +227,8 @@ export default function SearchPage() {
             hideNotRelevant={hideNotRelevant}
             onHideNotRelevantChange={setHideNotRelevant}
             progress={progress}
-            canAnalyze={posts.length > 0}
+            notAnalyzedCount={notAnalyzed.length}
+            batchSize={MAX_ANALYZE_ALL}
             onAnalyzeAll={handleAnalyzeAll}
           />
 
