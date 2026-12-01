@@ -119,19 +119,19 @@ Each line is roughly one commit. After each: tell what changed and how to test.
 
 ### Sun Nov 29: setup
 - [ ] Accounts: Gemini key (AI Studio), Bluesky app password, MongoDB Atlas M0, Vercel (GitHub login)
-- [ ] Rename folder to drop the trailing space; `git init`; create GitHub repo
+- [x] Rename folder to drop the trailing space; `git init`; create GitHub repo
 - [ ] `chore: scaffold Next.js + TypeScript + Tailwind` → push → connect Vercel → empty page live
-- [ ] `feat: Post type, sample adapter and 20 sample posts`
-- [ ] `feat: search page shows sample posts` (SearchBar + plain cards)
+- [x] `feat: Post type, sample adapter and 20 sample posts`
+- [x] `feat: search page shows sample posts` (SearchBar + plain cards)
 
 ### Mon Nov 30: Phase 1 (core flow)
-- [ ] `feat: Bluesky adapter and source selector` (login once, reuse session; per-keyword search, merge, dedupe; at-uri → bsky.app URL; friendly auth/429 errors)
-- [ ] `feat: post card with message box, public/private toggle and copy` (two text values per card)
+- [x] `feat: Bluesky adapter and source selector` (login once, reuse session; per-keyword search, merge, dedupe; at-uri → bsky.app URL; friendly auth/429 errors)
+- [x] `feat: post card with message box, public/private toggle and copy` (two text values per card)
 - [ ] **Tag `v0.1-manual`**: manual flow works with no AI, deployed
-- [ ] `feat: Gemini analysis with prompt and zod validation` (`/api/analyze`, lifeEvents.ts)
-- [ ] `feat: Suggest with AI and Regenerate on cards` (confirm before replacing typed text)
-- [ ] `feat: Analyze all with concurrency limit and hide-not-relevant filter`
-- [ ] Prompt check against hardest samples (loss, celebrity baby, product ad, joke); log results in NOTES.md
+- [x] `feat: Gemini analysis with prompt and zod validation` (`/api/analyze`, lifeEvents.ts)
+- [x] `feat: Suggest with AI and Regenerate on cards` (confirm before replacing typed text)
+- [x] `feat: Analyze all with concurrency limit and hide-not-relevant filter`
+- [x] Prompt check against hardest samples (loss, celebrity baby, product ad, joke); log results in NOTES.md
 
 ### Tue Dec 1: Phase 2 (review workflow)
 - [x] `feat: MongoDB connection and outreach collection` (unique index on postId, index on authorHandle)
