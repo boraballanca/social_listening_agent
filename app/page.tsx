@@ -23,7 +23,7 @@ import type { Status } from "@/lib/status";
 const MAX_ANALYZE_ALL = 10;
 const ANALYZE_CONCURRENCY = 2;
 // AI errors that will repeat for every post, so Analyze all stops early.
-const stopCodes = ["quota", "not_configured", "rate_limited"];
+const stopCodes = ["quota", "not_configured", "rate_limited", "busy"];
 
 export default function SearchPage() {
   const [posts, setPosts] = useState<Post[]>([]);

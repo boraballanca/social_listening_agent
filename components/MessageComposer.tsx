@@ -285,7 +285,7 @@ function SaveErrorNote({ message }: { message: string }) {
 
 // Amber when AI is unavailable (manual writing still works), red when one answer failed.
 function AiErrorNote({ message, code }: { message: string; code: string }) {
-  const isUnavailable = code === "not_configured" || code === "quota" || code === "rate_limited";
+  const isUnavailable = ["not_configured", "quota", "rate_limited", "busy"].includes(code);
   return (
     <div
       role="alert"

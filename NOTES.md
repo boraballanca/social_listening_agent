@@ -30,6 +30,8 @@
 - Next.js 16 with Cache Components flagged the Outreach page: the MongoDB driver calls `new Date()` during prerender. Fixed with `await connection()` inside a `<Suspense>` boundary, so the header is static and the table streams in per request.
 - Local testing without Atlas: ran MongoDB in Docker (`docker run -d -p 27017:27017 mongo:8`) and pointed `.env.local` at it.
 - Sample authors were all different, so the duplicate warning never showed; added a second post by u/maya_builds.
+- First real-key test (Dec 1): Bluesky login and search worked first time, but search matches words, not phrases ("just had a baby" returned posts that only contain "baby"). This is why the AI relevance check matters.
+- Same test: Gemini returned 503 "high demand" on every call. The key and model name were valid (a bad key gives 400/403). Added a "busy" error with a clear message, and the analyze route now stops calling the AI after the first busy/quota/key error, so the other posts don't each wait for the same failure.
 
 ## Where AI helped / where it got things wrong
 

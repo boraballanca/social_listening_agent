@@ -8,7 +8,7 @@ import type { Post } from "@/lib/sources/types";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 
-export type AnalysisErrorCode = "not_configured" | "quota" | "invalid_response" | "failed";
+export type AnalysisErrorCode = "not_configured" | "quota" | "busy" | "invalid_response" | "failed";
 
 // Thrown when analysis fails. `userMessage` is safe to show on the card.
 export class AnalysisError extends Error {
@@ -94,6 +94,13 @@ function toAnalysisError(error: unknown): AnalysisError {
       return new AnalysisError(
         "quota",
         "The AI limit has been reached for now. You can still write your own message.",
+      );
+    }
+    if (error.status === 503) {
+      // Google's servers are overloaded. Temporary, and not a problem with our setup.
+      return new AnalysisError(
+        "busy",
+        "The AI service is busy right now. Try again in a few minutes, or write your own message.",
       );
     }
     if (error.status === 400 || error.status === 401 || error.status === 403) {

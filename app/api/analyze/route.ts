@@ -28,12 +28,20 @@ export async function POST(request: Request) {
   const { posts, refresh } = parsed.data;
   const saved = refresh ? {} : await findAnalyses(posts.map(postKey)).catch(logDbError({}));
   const results: AnalyzeResult[] = [];
+  // Set when the AI is unavailable (busy, out of quota, bad key): the other posts
+  // would fail the same way, so they get the same error without another call.
+  let stopError: AnalysisError | null = null;
 
   // One at a time on purpose: the free Gemini tier allows only a few requests per minute.
   for (const post of posts) {
     const key = postKey(post);
     if (saved[key]) {
       results.push({ postId: post.id, analysis: saved[key] });
+      continue;
+    }
+
+    if (stopError) {
+      results.push({ postId: post.id, error: stopError.userMessage, code: stopError.code });
       continue;
     }
 
@@ -55,6 +63,7 @@ export async function POST(request: Request) {
           ? error
           : new AnalysisError("failed", "The AI request failed. Try again in a moment.");
       results.push({ postId: post.id, error: analysisError.userMessage, code: analysisError.code });
+      if (["busy", "quota", "not_configured"].includes(analysisError.code)) stopError = analysisError;
     }
   }
 
