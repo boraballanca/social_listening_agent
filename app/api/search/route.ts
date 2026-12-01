@@ -9,7 +9,7 @@ import { SourceError } from "@/lib/sources/types";
 const searchRequestSchema = z.object({
   query: z.string().max(200),
   source: z.enum(["sample", "bluesky"]),
-  limit: z.number().int().min(1).max(25),
+  limit: z.number().int().min(1).max(10),
 });
 
 export async function POST(request: Request) {

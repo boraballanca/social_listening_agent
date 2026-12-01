@@ -27,7 +27,7 @@ export default function SearchBar({
   onSourceChange,
 }: SearchBarProps) {
   const [query, setQuery] = useState("new baby, #newhome, just bought a house");
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(10);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault(); // stop the browser from reloading the page
@@ -78,9 +78,9 @@ export default function SearchBar({
           onChange={(event) => setLimit(Number(event.target.value))}
           className={fieldClass}
         >
+          {/* Small on purpose: every post can cost one AI call on the free tier. */}
+          <option value={5}>5</option>
           <option value={10}>10</option>
-          <option value={20}>20</option>
-          <option value={25}>25</option>
         </select>
       </div>
 
