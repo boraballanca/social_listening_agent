@@ -10,7 +10,9 @@ export const analysisSchema = z
       .boolean()
       .describe("True only if the post is about the author's own recent life event."),
     lifeEvent: z.enum([...lifeEventKeys, "other", "none"]),
-    reason: z.string().describe("One short sentence explaining the decision."),
+    reason: z
+      .string()
+      .describe('One short sentence explaining the decision. Say "the author", never "he" or "she".'),
     publicReply: z.string().optional().describe("1-2 sentences. Only when relevant."),
     privateMessage: z.string().optional().describe("2-4 sentences. Only when relevant."),
   })
