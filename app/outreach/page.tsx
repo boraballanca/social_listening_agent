@@ -31,8 +31,22 @@ async function OutreachContent({ searchParams }: Pick<PageProps<"/outreach">, "s
   // Always render with fresh data at request time (the database is read on every visit).
   await connection();
   const filters = readFilters(await searchParams);
-  const [records, summary] = await Promise.all([listOutreach(filters), outreachSummary()]);
+  // If the database can't be reached (e.g. Atlas network access), show a note instead of crashing.
+  const result = await Promise.all([listOutreach(filters), outreachSummary()]).catch((error) => {
+    console.error("Could not load outreach", error);
+    return null;
+  });
 
+  if (result === null) {
+    return (
+      <p role="note" className="rounded-xl border border-[#F2DDB0] bg-[#FFF7E8] p-4 text-sm text-[#6E4A00]">
+        Couldn&apos;t reach the database right now, so saved outreach can&apos;t be shown. Try again in a
+        moment.
+      </p>
+    );
+  }
+
+  const [records, summary] = result;
   if (records === null) {
     return (
       <p role="note" className="rounded-xl border border-[#F2DDB0] bg-[#FFF7E8] p-4 text-sm text-[#6E4A00]">
