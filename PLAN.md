@@ -144,7 +144,7 @@ Each line is roughly one commit. After each: tell what changed and how to test.
 
 ### Wed Dec 2: ship
 - [ ] Morning: README (setup, env vars, run, architecture), polish states from the States board
-- [ ] Test on the deployed URL (Sample + Bluesky), **light on AI calls**
+- [x] Test on the deployed URL (Sample + Bluesky), **light on AI calls**
 - [ ] Early afternoon: record video (≤5 min). Show: manual message, Suggest with AI, a loss post, a Not relevant post, statuses, outreach page with duplicate warning
 - [ ] Write-up from NOTES.md (1 page)
 - [ ] Submit by ~20:00 CET

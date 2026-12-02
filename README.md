@@ -2,7 +2,7 @@
 
 Finds public posts from people sharing a life event (a new baby, a new home, the loss of a parent, a new business) and helps an outreach agent start a genuine conversation with them. The AI suggests a reply. A person reviews, edits and sends every message by hand.
 
-**Live app:** _link added after deploy_
+**Live app:** https://social-listening-agent-smoky.vercel.app
 
 > **Nothing is sent automatically.** The app only reads public posts through Bluesky's official API. It has no code that posts, replies or sends messages. The agent copies the message, sends it on the platform, and marks it as sent.
 
